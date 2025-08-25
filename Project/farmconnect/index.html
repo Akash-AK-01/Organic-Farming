@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmConnect - Indian Organic Marketplace</title>
+
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="./style/style.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-white">🌾 भारतीय FarmConnect</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="switchView('marketplace')" class="nav-btn text-white hover:text-green-200 px-3 py-2 rounded-md" data-en="Marketplace" data-hi="बाज़ार">बाज़ार</button>
+                    <button onclick="switchView('farmer')" class="nav-btn text-white hover:text-green-200 px-3 py-2 rounded-md" data-en="Farmer Dashboard" data-hi="किसान डैशबोर्ड">किसान डैशबोर्ड</button>
+                    <button onclick="switchView('orders')" class="nav-btn text-white hover:text-green-200 px-3 py-2 rounded-md" data-en="Orders" data-hi="ऑर्डर">ऑर्डर</button>
+                    
+                    <!-- Language Switcher -->
+                    <div class="flex items-center space-x-2 bg-white bg-opacity-20 rounded-lg p-1">
+                        <button onclick="switchLanguage('en')" id="lang-en" class="px-3 py-1 rounded text-sm font-medium text-white hover:bg-white hover:bg-opacity-20">EN</button>
+                        <button onclick="switchLanguage('hi')" id="lang-hi" class="px-3 py-1 rounded text-sm font-medium bg-white text-green-600">हिं</button>
+                    </div>
+                    
+                    <div class="relative">
+                        <button onclick="toggleCart()" class="text-white hover:text-green-200 p-2 rounded-md relative">
+                            🛒 <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Marketplace View -->
+    <div id="marketplace-view" class="view-container">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Hero Section -->
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4" data-en="Fresh Indian Organic Produce" data-hi="ताज़ी जैविक सब्जियां और फल">ताज़ी जैविक सब्जियां और फल</h1>
+                <p class="text-xl text-gray-600 mb-8" data-en="Directly from local farmers to your table" data-hi="स्थानीय किसानों से सीधे आपकी मेज़ तक">स्थानीय किसानों से सीधे आपकी मेज़ तक</p>
+                
+                <!-- Search and Filters -->
+                <div class="max-w-2xl mx-auto mb-8">
+                    <div class="flex gap-4 mb-4">
+                        <input type="text" id="search-input" placeholder="उत्पाद खोजें..." data-placeholder-en="Search products..." data-placeholder-hi="उत्पाद खोजें..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        <button onclick="searchProducts()" class="px-6 py-2 gradient-bg text-white rounded-lg hover:opacity-90" data-en="Search" data-hi="खोजें">खोजें</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <button onclick="filterProducts('all')" class="filter-btn px-4 py-2 bg-green-500 text-white rounded-full text-sm" data-en="All" data-hi="सभी">सभी</button>
+                        <button onclick="filterProducts('vegetables')" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm" data-en="Vegetables" data-hi="सब्जियां">सब्जियां</button>
+                        <button onclick="filterProducts('fruits')" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm" data-en="Fruits" data-hi="फल">फल</button>
+                        <button onclick="filterProducts('spices')" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm" data-en="Spices" data-hi="मसाले">मसाले</button>
+                        <button onclick="filterProducts('grains')" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm" data-en="Grains" data-hi="अनाज">अनाज</button>
+                        <button onclick="filterProducts('pulses')" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm" data-en="Pulses" data-hi="दालें">दालें</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Farmer Dashboard View -->
+    <div id="farmer-view" class="view-container hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8" data-en="Farmer Dashboard" data-hi="किसान डैशबोर्ड">किसान डैशबोर्ड</h1>
+            
+            <!-- Dashboard Tabs -->
+            <div class="flex space-x-1 mb-8 bg-gray-100 p-1 rounded-lg">
+                <button onclick="switchFarmerTab('profile')" class="farmer-tab tab-active px-4 py-2 rounded-md font-medium" data-en="Profile" data-hi="प्रोफ़ाइल">प्रोफ़ाइल</button>
+                <button onclick="switchFarmerTab('products')" class="farmer-tab px-4 py-2 rounded-md font-medium" data-en="My Products" data-hi="मेरे उत्पाद">मेरे उत्पाद</button>
+                <button onclick="switchFarmerTab('add-product')" class="farmer-tab px-4 py-2 rounded-md font-medium" data-en="Add Product" data-hi="उत्पाद जोड़ें">उत्पाद जोड़ें</button>
+                <button onclick="switchFarmerTab('analytics')" class="farmer-tab px-4 py-2 rounded-md font-medium" data-en="Analytics" data-hi="विश्लेषण">विश्लेषण</button>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="farmer-profile" class="farmer-tab-content">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-semibold mb-6" data-en="Farmer Profile" data-hi="किसान प्रोफ़ाइल">किसान प्रोफ़ाइल</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Farm Name" data-hi="फार्म का नाम">फार्म का नाम</label>
+                            <input type="text" value="राम किसान जैविक फार्म" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Owner Name" data-hi="मालिक का नाम">मालिक का नाम</label>
+                            <input type="text" value="राम प्रकाश शर्मा" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Email" data-hi="ईमेल">ईमेल</label>
+                            <input type="email" id="farmer-email" value="ram@organicfarm.in" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Phone" data-hi="फोन">फोन</label>
+                            <input type="tel" id="farmer-profile-phone" value="+91 98765 43210" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Farm Address" data-hi="फार्म का पता">फार्म का पता</label>
+                            <textarea rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">गांव - हरित नगर, तहसील - कृषि विकास, जिला - उत्तर प्रदेश, पिन - 201301</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Farm Description" data-hi="फार्म का विवरण">फार्म का विवरण</label>
+                            <textarea rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">पारिवारिक जैविक खेती में विशेषज्ता। मौसमी सब्जियों और फलों का उत्पादन। 2015 से जैविक प्रमाणित। Traditional Indian farming methods with modern organic techniques.</textarea>
+                        </div>
+                    </div>
+                    <button onclick="updateFarmerProfile()" class="mt-6 px-6 py-2 gradient-bg text-white rounded-md hover:opacity-90" data-en="Update Profile" data-hi="प्रोफ़ाइल अपडेट करें">प्रोफ़ाइल अपडेट करें</button>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="farmer-products" class="farmer-tab-content hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-semibold mb-6" data-en="My Products" data-hi="मेरे उत्पाद">मेरे उत्पाद</h2>
+                    <div id="farmer-products-list" class="space-y-4">
+                        <!-- Farmer products will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Product Tab -->
+            <div id="farmer-add-product" class="farmer-tab-content hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-semibold mb-6" data-en="Add New Product" data-hi="नया उत्पाद जोड़ें">नया उत्पाद जोड़ें</h2>
+                    <form onsubmit="addProduct(event)" class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Product Name" data-hi="उत्पाद का नाम">उत्पाद का नाम</label>
+                            <input type="text" id="product-name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Category" data-hi="श्रेणी">श्रेणी</label>
+                            <select id="product-category" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                                <option value="" data-en="Select Category" data-hi="श्रेणी चुनें">श्रेणी चुनें</option>
+                                <option value="vegetables">सब्जियां (Vegetables)</option>
+                                <option value="fruits">फल (Fruits)</option>
+                                <option value="spices">मसाले (Spices)</option>
+                                <option value="grains">अनाज (Grains)</option>
+                                <option value="pulses">दालें (Pulses)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Price per Unit (₹)" data-hi="प्रति यूनिट मूल्य (₹)">प्रति यूनिट मूल्य (₹)</label>
+                            <input type="number" id="product-price" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Unit Type" data-hi="यूनिट प्रकार">यूनिट प्रकार</label>
+                            <select id="product-unit" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                                <option value="kg">per kg</option>
+                                <option value="lb">per lb</option>
+                                <option value="bunch">per bunch</option>
+                                <option value="piece">per piece</option>
+                                <option value="dozen">per dozen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Stock Quantity" data-hi="स्टॉक मात्रा">स्टॉक मात्रा</label>
+                            <input type="number" id="product-stock" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Harvest Date" data-hi="फसल की तारीख">फसल की तारीख</label>
+                            <input type="date" id="product-harvest" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Description" data-hi="विवरण">विवरण</label>
+                            <textarea id="product-description" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="px-6 py-2 gradient-bg text-white rounded-md hover:opacity-90" data-en="Add Product" data-hi="उत्पाद जोड़ें">उत्पाद जोड़ें</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="farmer-analytics" class="farmer-tab-content hidden">
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2" data-en="Total Sales" data-hi="कुल बिक्री">कुल बिक्री</h3>
+                        <p class="text-3xl font-bold text-green-600">₹2,84,700</p>
+                        <p class="text-sm text-gray-500" data-en="This month" data-hi="इस महीने">इस महीने</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2" data-en="Orders" data-hi="ऑर्डर">ऑर्डर</h3>
+                        <p class="text-3xl font-bold text-blue-600">47</p>
+                        <p class="text-sm text-gray-500" data-en="This month" data-hi="इस महीने">इस महीने</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2" data-en="Products Listed" data-hi="सूचीबद्ध उत्पाद">सूचीबद्ध उत्पाद</h3>
+                        <p class="text-3xl font-bold text-purple-600">12</p>
+                        <p class="text-sm text-gray-500" data-en="Active listings" data-hi="सक्रिय सूची">सक्रिय सूची</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders View -->
+    <div id="orders-view" class="view-container hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8" data-en="Order Tracking" data-hi="ऑर्डर ट्रैकिंग">ऑर्डर ट्रैकिंग</h1>
+            <div class="space-y-6" id="orders-list">
+                <!-- Orders will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold" data-en="Shopping Cart" data-hi="शॉपिंग कार्ट">शॉपिंग कार्ट</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-6">
+            <div id="cart-items" class="space-y-4">
+                <p class="text-gray-500 text-center py-8" data-en="Your cart is empty" data-hi="आपकी कार्ट खाली है">आपकी कार्ट खाली है</p>
+            </div>
+        </div>
+        
+        <div class="border-t p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-lg font-semibold" data-en="Total:" data-hi="कुल:">कुल:</span>
+                <span id="cart-total" class="text-xl font-bold text-green-600">₹0.00</span>
+            </div>
+            <button onclick="checkout()" class="w-full gradient-bg text-white py-3 rounded-lg hover:opacity-90 font-medium" data-en="Proceed to Checkout" data-hi="चेकआउट पर जाएं">
+                चेकआउट पर जाएं
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-semibold mb-6" data-en="Checkout" data-hi="चेकआउट">चेकआउट</h2>
+            
+            <!-- Step 1: Customer Details -->
+            <div id="checkout-step-1" class="checkout-step">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Full Name" data-hi="पूरा नाम">पूरा नाम</label>
+                        <input type="text" id="checkout-name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Phone Number" data-hi="फोन नंबर">फोन नंबर</label>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-3 text-sm text-gray-900 bg-gray-200 border border-r-0 border-gray-300 rounded-l-md">+91</span>
+                            <input type="tel" id="checkout-phone" required pattern="[0-9]{10}" maxlength="10" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-green-500" placeholder="9876543210">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Email" data-hi="ईमेल">ईमेल</label>
+                        <input type="email" id="checkout-email" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Delivery Address" data-hi="डिलीवरी पता">डिलीवरी पता</label>
+                        <textarea id="checkout-address" rows="3" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"></textarea>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-6">
+                    <button onclick="closeCheckout()" class="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50" data-en="Cancel" data-hi="रद्द करें">रद्द करें</button>
+                    <button onclick="proceedToVerification()" class="flex-1 px-4 py-2 gradient-bg text-white rounded-md hover:opacity-90" data-en="Verify Phone" data-hi="फोन सत्यापित करें">फोन सत्यापित करें</button>
+                </div>
+            </div>
+
+            <!-- Step 2: SMS Verification -->
+            <div id="checkout-step-2" class="checkout-step hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">📱</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2" data-en="Verify Your Phone" data-hi="अपना फोन सत्यापित करें">अपना फोन सत्यापित करें</h3>
+                    <p class="text-sm text-gray-600" data-en="We've sent a 6-digit code to" data-hi="हमने 6-अंकीय कोड भेजा है">हमने 6-अंकीय कोड भेजा है</p>
+                    <p class="font-medium" id="verification-phone-display">+91 98765 43210</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Enter 6-digit code" data-hi="6-अंकीय कोड दर्ज करें">6-अंकीय कोड दर्ज करें</label>
+                        <input type="text" id="verification-code" maxlength="6" pattern="[0-9]{6}" class="w-full px-3 py-2 border border-gray-300 rounded-md text-center text-lg tracking-widest otp-input" placeholder="123456">
+                    </div>
+                    <div class="text-center">
+                        <button onclick="resendOTP()" id="resend-btn" class="text-sm text-green-600 hover:text-green-800" data-en="Resend Code" data-hi="कोड फिर से भेजें">कोड फिर से भेजें</button>
+                        <span class="text-sm text-gray-500 ml-2">(<span id="resend-timer">30</span>s)</span>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button onclick="backToCheckout()" class="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50" data-en="Back" data-hi="वापस">वापस</button>
+                    <button onclick="verifyOTPAndOrder()" class="flex-1 px-4 py-2 gradient-bg text-white rounded-md hover:opacity-90" data-en="Verify & Order" data-hi="सत्यापित करें और ऑर्डर करें">सत्यापित करें और ऑर्डर करें</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farmer Verification Modal -->
+    <div id="farmer-verification-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-semibold mb-6" data-en="Farmer Verification" data-hi="किसान सत्यापन">किसान सत्यापन</h2>
+            
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl">🚜</span>
+                </div>
+                <p class="text-sm text-gray-600" data-en="Verify your identity to add products" data-hi="उत्पाद जोड़ने के लिए अपनी पहचान सत्यापित करें">उत्पाद जोड़ने के लिए अपनी पहचान सत्यापित करें</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Farmer Phone Number" data-hi="किसान फोन नंबर">किसान फोन नंबर</label>
+                    <div class="flex">
+                        <span class="inline-flex items-center px-3 text-sm text-gray-900 bg-gray-200 border border-r-0 border-gray-300 rounded-l-md">+91</span>
+                        <input type="tel" id="farmer-phone" required pattern="[0-9]{10}" maxlength="10" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-green-500" placeholder="9876543210">
+                    </div>
+                </div>
+                <div id="farmer-otp-section" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Enter OTP" data-hi="OTP दर्ज करें">OTP दर्ज करें</label>
+                    <input type="text" id="farmer-otp" maxlength="6" pattern="[0-9]{6}" class="w-full px-3 py-2 border border-gray-300 rounded-md text-center text-lg tracking-widest otp-input" placeholder="123456">
+                    <div class="text-center mt-2">
+                        <button onclick="resendFarmerOTP()" id="farmer-resend-btn" class="text-sm text-green-600 hover:text-green-800" data-en="Resend OTP" data-hi="OTP फिर से भेजें">OTP फिर से भेजें</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-6">
+                <button onclick="closeFarmerVerification()" class="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50" data-en="Cancel" data-hi="रद्द करें">रद्द करें</button>
+                <button onclick="sendFarmerOTP()" id="farmer-verify-btn" class="flex-1 px-4 py-2 gradient-bg text-white rounded-md hover:opacity-90" data-en="Send OTP" data-hi="OTP भेजें">OTP भेजें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden notification z-50">
+        <span id="notification-text"></span>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="config/config.js"></script>
+    <script src="js/sms.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/product.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/app.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9743f153f0e2a9c3',t:'MTc1NjA0OTk2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
